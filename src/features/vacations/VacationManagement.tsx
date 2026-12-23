@@ -5,12 +5,12 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { formatDate, getStatusColor } from '../../utils/format';
-import type { VacationRequest, VacationStatus } from '../../types';
-import { useVacations } from '../../hooks/useDemoData';
+import { useVacations, vacationStore } from '../../hooks/useDemoData';
+import { changeWithUndo } from '../../utils/changeWithUndo';
 
 export function VacationManagement() {
     const { user, hasPermission } = useAuth();
-    const [vacations, setVacations] = useVacations();
+    const vacations = useVacations();
     const [statusFilter, setStatusFilter] = useState<string>('');
 
     const filtered = useMemo(() => {
@@ -23,35 +23,17 @@ export function VacationManagement() {
     const approved = vacations.filter((v) => v.status === 'approved').length;
     const rejected = vacations.filter((v) => v.status === 'rejected').length;
 
-    const handleApprove = (id: string) => {
-        setVacations((prev) =>
-            prev.map((v) =>
-                v.id === id
-                    ? {
-                          ...v,
-                          status: 'approved' as VacationStatus,
-                          reviewedBy: `${user?.firstName} ${user?.lastName}`,
-                          reviewedAt: new Date().toISOString(),
-                      }
-                    : v,
-            ),
-        );
-    };
-
-    const handleReject = (id: string) => {
-        setVacations((prev) =>
-            prev.map((v) =>
-                v.id === id
-                    ? {
-                          ...v,
-                          status: 'rejected' as VacationStatus,
-                          reviewedBy: `${user?.firstName} ${user?.lastName}`,
-                          reviewedAt: new Date().toISOString(),
-                      }
-                    : v,
-            ),
-        );
-    };
+    const review = (id: string, status: 'approved' | 'rejected') =>
+        changeWithUndo(vacationStore, {
+            id,
+            update: (v) => ({
+                ...v,
+                status,
+                reviewedBy: `${user?.firstName} ${user?.lastName}`,
+                reviewedAt: new Date().toISOString(),
+            }),
+            message: (v) => `Vacation ${status} for ${v.employeeName}`,
+        });
 
     return (
         <Box>
@@ -159,7 +141,7 @@ export function VacationManagement() {
                                                         bg="green.500"
                                                         color="white"
                                                         _hover={{ bg: 'green.600' }}
-                                                        onClick={() => handleApprove(vac.id)}
+                                                        onClick={() => review(vac.id, 'approved')}
                                                     >
                                                         Approve
                                                     </Button>
@@ -168,7 +150,7 @@ export function VacationManagement() {
                                                         bg="red.500"
                                                         color="white"
                                                         _hover={{ bg: 'red.600' }}
-                                                        onClick={() => handleReject(vac.id)}
+                                                        onClick={() => review(vac.id, 'rejected')}
                                                     >
                                                         Reject
                                                     </Button>

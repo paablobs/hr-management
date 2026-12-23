@@ -13,7 +13,7 @@ interface EmployeeDetailProps {
 
 export function EmployeeDetail({ employeeId, onBack }: EmployeeDetailProps) {
     const { hasPermission } = useAuth();
-    const [vacationRequests] = useVacations();
+    const vacationRequests = useVacations();
     const employee = employees.find((e) => e.id === employeeId);
 
     if (!employee) {

@@ -6,7 +6,8 @@ import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { formatDate, getStatusColor, getInitials } from '../../utils/format';
 import { CANDIDATE_STATUS_LABELS, type CandidateStatus } from '../../types';
-import { useCandidates } from '../../hooks/useDemoData';
+import { useCandidates, candidateStore } from '../../hooks/useDemoData';
+import { changeWithUndo } from '../../utils/changeWithUndo';
 
 interface RecruitmentModuleProps {
     onNavigate: (path: string) => void;
@@ -27,7 +28,7 @@ export function RecruitmentModule({ onNavigate }: RecruitmentModuleProps) {
         );
     }
 
-    const [candidates, setCandidates] = useCandidates();
+    const candidates = useCandidates();
     const [statusFilter, setStatusFilter] = useState<string>('');
     const [search, setSearch] = useState('');
 
@@ -50,9 +51,12 @@ export function RecruitmentModule({ onNavigate }: RecruitmentModuleProps) {
     const hiredCount = candidates.filter((c) => c.status === 'hired').length;
     const interviewCount = candidates.filter((c) => ['interview', 'technical_interview'].includes(c.status)).length;
 
-    const handleStatusChange = (id: string, newStatus: CandidateStatus) => {
-        setCandidates((prev) => prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c)));
-    };
+    const handleStatusChange = (id: string, status: CandidateStatus) =>
+        changeWithUndo(candidateStore, {
+            id,
+            update: (c) => ({ ...c, status }),
+            message: (c) => `${c.firstName} ${c.lastName} moved to ${CANDIDATE_STATUS_LABELS[c.status]}`,
+        });
 
     const statusOptions: CandidateStatus[] = [
         'new',

@@ -16,6 +16,7 @@ import { AnalyticsDashboard } from './features/analytics/AnalyticsDashboard';
 import { SettingsModule } from './features/settings/SettingsModule';
 import { MotionConfig } from 'framer-motion';
 import { PageTransition } from './components/ui/motion';
+import { Toaster, toaster } from './components/ui/toaster';
 import { EmptyState } from './components/ui/EmptyState';
 import { findNavPath, fromUrl, toUrl } from './utils/routes';
 
@@ -59,7 +60,11 @@ function AppContent({ initialPath }: AppProps) {
 
     // After logout, the next account starts on the dashboard.
     useEffect(() => {
-        if (prevUserId.current && !user) navigate('/dashboard');
+        if (prevUserId.current && !user) {
+            navigate('/dashboard');
+            // The next account must not be able to undo this one's changes.
+            toaster.remove();
+        }
         prevUserId.current = user?.id;
     }, [user]);
 
@@ -111,6 +116,7 @@ export default function App({ initialPath }: AppProps) {
                 <AuthProvider>
                     <AppContent initialPath={initialPath} />
                 </AuthProvider>
+                <Toaster />
             </MotionConfig>
         </ChakraProvider>
     );
