@@ -41,13 +41,13 @@ Select any of the 10 demo accounts on the login screen to explore different role
 
 There is no password field in the current login. The four roles are `head_of_hr`, `hr`, `hr_recruiter`, and `hr_accounting`. `src/contexts/AuthContext.tsx` defines permissions and persists the selected user object under `hr_auth_user` in `localStorage`.
 
-Settings use `hr_settings` in `localStorage`. Feature edits, such as vacation decisions, candidate stages, and payroll status, use component state and can reset when a module is remounted or the page reloads. This is a UI demo, not server-enforced authentication or authorization.
+Settings use `hr_settings` in `localStorage`. Vacation decisions, candidate stages, and payroll status persist in `localStorage` under `hr_vacations`, `hr_candidates`, and `hr_payroll` (see `src/hooks/useDemoData.ts`). "Reset Demo Data" in Settings restores the original records. This is a UI demo, not server-enforced authentication or authorization.
 
 ## Code map
 
 ```text
 astro.config.mjs                 React integration and /hr-management/ base
-src/pages/index.astro            mounts the React app with client:load
+src/pages/[...path].astro        one static page per module and employee
 src/layouts/Layout.astro         HTML document and shared styles
 src/App.tsx                      providers and manual client-side navigation
 src/contexts/AuthContext.tsx     demo session and role permissions
@@ -59,7 +59,7 @@ src/types/index.ts              shared domain types
 src/utils/navigation.ts         sidebar destinations by role
 ```
 
-The current app switches modules with React state and the browser History API. These module paths are not separate Astro pages; do not assume every nested URL supports a direct load on static hosting.
+The current app switches modules with React state and the browser History API. Astro also generates a static page for each module and employee path, so reloads and direct links work under `/hr-management/`. Framer Motion animates screen transitions, the sidebar highlight, and cards, and respects the reduced motion system setting.
 
 ## Scripts
 

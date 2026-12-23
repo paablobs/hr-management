@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import App from '../App';
+import { getAllPaths } from '../utils/routes';
+
+export function getStaticPaths() {
+    const pages = getAllPaths().map((path) => ({ params: { path: path.slice(1) }, props: { initialPath: path } }));
+    return [{ params: { path: undefined }, props: { initialPath: '/dashboard' } }, ...pages];
+}
+
+const { initialPath } = Astro.props;
+---
+
+<Layout>
+    <App client:load initialPath={initialPath} />
+</Layout>

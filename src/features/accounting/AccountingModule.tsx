@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react';
 import { Box, Text, HStack, Badge, Button, SimpleGrid } from '@chakra-ui/react';
-import { payrollEntries as initialPayroll } from '../../data/payroll';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
 import { formatCurrency, formatDate, getStatusColor } from '../../utils/format';
 import type { PayrollEntry, PayrollStatus } from '../../types';
+import { usePayroll } from '../../hooks/useDemoData';
 
 export function AccountingModule() {
     const { hasPermission } = useAuth();
@@ -22,7 +22,7 @@ export function AccountingModule() {
         );
     }
 
-    const [payroll, setPayroll] = useState<PayrollEntry[]>(initialPayroll);
+    const [payroll, setPayroll] = usePayroll();
     const [monthFilter, setMonthFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
 

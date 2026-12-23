@@ -1,12 +1,13 @@
 import { Box, Text, SimpleGrid, HStack, Badge } from '@chakra-ui/react';
 import { employees } from '../../data/employees';
-import { vacationRequests } from '../../data/vacations';
-import { payrollEntries } from '../../data/payroll';
-import { candidates } from '../../data/candidates';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
+import { useCandidates, usePayroll, useVacations } from '../../hooks/useDemoData';
 
 export function AnalyticsDashboard() {
+    const [vacationRequests] = useVacations();
+    const [payrollEntries] = usePayroll();
+    const [candidates] = useCandidates();
     const activeEmployees = employees.filter((e) => e.employmentStatus === 'active');
     const avgAge = Math.round(activeEmployees.reduce((s, e) => s + e.age, 0) / activeEmployees.length);
     const avgTenure =

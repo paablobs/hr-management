@@ -1,16 +1,16 @@
 import { useState, useMemo } from 'react';
 import { Box, Text, HStack, Badge, Button, SimpleGrid } from '@chakra-ui/react';
-import { vacationRequests as initialVacations } from '../../data/vacations';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { formatDate, getStatusColor } from '../../utils/format';
 import type { VacationRequest, VacationStatus } from '../../types';
+import { useVacations } from '../../hooks/useDemoData';
 
 export function VacationManagement() {
     const { user, hasPermission } = useAuth();
-    const [vacations, setVacations] = useState<VacationRequest[]>(initialVacations);
+    const [vacations, setVacations] = useVacations();
     const [statusFilter, setStatusFilter] = useState<string>('');
 
     const filtered = useMemo(() => {
