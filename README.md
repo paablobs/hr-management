@@ -41,7 +41,7 @@ Select any of the 10 demo accounts on the login screen to explore different role
 
 There is no password field in the current login. The four roles are `head_of_hr`, `hr`, `hr_recruiter`, and `hr_accounting`. `src/contexts/AuthContext.tsx` defines permissions and persists the selected user object under `hr_auth_user` in `localStorage`.
 
-Settings use `hr_settings` in `localStorage`. Feature edits, such as vacation decisions, candidate stages, and payroll status, use component state and can reset when a module is remounted or the page reloads. This is a UI demo, not server-enforced authentication or authorization.
+Settings use `hr_settings` in `localStorage`. Vacation decisions, candidate stages, and payroll status persist in `localStorage` under `hr_vacations`, `hr_candidates`, and `hr_payroll` (see `src/hooks/useDemoData.ts`). "Reset Demo Data" in Settings restores the original records. This is a UI demo, not server-enforced authentication or authorization.
 
 ## Code map
 

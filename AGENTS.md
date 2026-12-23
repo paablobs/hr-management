@@ -39,7 +39,7 @@ The equivalent npm commands are `npm run astro -- dev stop`, `npm run astro -- d
 - `src/data/hr-users.ts` contains the fictional users; role types and other shared models live in `src/types/index.ts`.
 - `src/utils/navigation.ts` defines sidebar items by role. Keep it aligned with available modules and the permission map.
 - `src/contexts/ChakraProvider.tsx` owns theming. Layout components are in `src/components/layout/`; feature screens are in `src/features/`.
-- `src/data/` supplies mock business data. Feature mutations generally use component state; settings use the `hr_settings` localStorage key. Do not describe these as server-backed or generally persistent.
+- `src/data/` supplies mock business data. Vacation, payroll, and candidate edits persist in localStorage through `src/hooks/useDemoData.ts`; settings use the `hr_settings` key. Read editable records through those hooks, and do not describe them as server-backed.
 
 ## Planned migration constraints
 

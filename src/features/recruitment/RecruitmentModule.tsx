@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Box, Text, HStack, Badge, Button, SimpleGrid } from '@chakra-ui/react';
-import { candidates as initialCandidates } from '../../data/candidates';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { formatDate, getStatusColor, getInitials } from '../../utils/format';
-import { CANDIDATE_STATUS_LABELS, type CandidateStatus, type Candidate } from '../../types';
+import { CANDIDATE_STATUS_LABELS, type CandidateStatus } from '../../types';
+import { useCandidates } from '../../hooks/useDemoData';
 
 interface RecruitmentModuleProps {
     onNavigate: (path: string) => void;
@@ -27,7 +27,7 @@ export function RecruitmentModule({ onNavigate }: RecruitmentModuleProps) {
         );
     }
 
-    const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
+    const [candidates, setCandidates] = useCandidates();
     const [statusFilter, setStatusFilter] = useState<string>('');
     const [search, setSearch] = useState('');
 

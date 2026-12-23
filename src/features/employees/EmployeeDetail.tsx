@@ -1,10 +1,10 @@
 import { Box, Text, HStack, Badge, SimpleGrid, Button, VStack } from '@chakra-ui/react';
 import { employees } from '../../data/employees';
 import { salaryHistory } from '../../data/salaries';
-import { vacationRequests } from '../../data/vacations';
 import { employeeTimelines } from '../../data/timelines';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatDate, formatCurrency, getInitials, getStatusColor } from '../../utils/format';
+import { useVacations } from '../../hooks/useDemoData';
 
 interface EmployeeDetailProps {
     employeeId: string;
@@ -13,6 +13,7 @@ interface EmployeeDetailProps {
 
 export function EmployeeDetail({ employeeId, onBack }: EmployeeDetailProps) {
     const { hasPermission } = useAuth();
+    const [vacationRequests] = useVacations();
     const employee = employees.find((e) => e.id === employeeId);
 
     if (!employee) {

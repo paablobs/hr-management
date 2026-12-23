@@ -1,15 +1,16 @@
 import { Box, Text, SimpleGrid, HStack, VStack, Badge } from '@chakra-ui/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { employees } from '../../data/employees';
-import { vacationRequests } from '../../data/vacations';
-import { payrollEntries } from '../../data/payroll';
-import { candidates } from '../../data/candidates';
 import { activities } from '../../data/activities';
 import { StatCard } from '../../components/ui/StatCard';
 import { formatCurrency, formatDate, getRelativeTime } from '../../utils/format';
+import { useCandidates, usePayroll, useVacations } from '../../hooks/useDemoData';
 
 export function Dashboard() {
     const { user, hasPermission } = useAuth();
+    const [vacationRequests] = useVacations();
+    const [payrollEntries] = usePayroll();
+    const [candidates] = useCandidates();
     if (!user) return null;
 
     const activeEmployees = employees.filter((e) => e.employmentStatus === 'active').length;

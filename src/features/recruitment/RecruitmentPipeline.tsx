@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Box, Text, HStack, Badge, Button } from '@chakra-ui/react';
-import { candidates as initialCandidates } from '../../data/candidates';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { CANDIDATE_STATUS_LABELS, type CandidateStatus, type Candidate } from '../../types';
+import { CANDIDATE_STATUS_LABELS, type CandidateStatus } from '../../types';
 import { getInitials } from '../../utils/format';
+import { useCandidates } from '../../hooks/useDemoData';
 
 const PIPELINE_COLUMNS: CandidateStatus[] = [
     'new',
@@ -28,18 +29,39 @@ export function RecruitmentPipeline() {
         );
     }
 
-    const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
+    const [candidates, setCandidates] = useCandidates();
     const [draggedId, setDraggedId] = useState<string | null>(null);
+    const [overStatus, setOverStatus] = useState<CandidateStatus | null>(null);
+    const [movedId, setMovedId] = useState<string | null>(null);
 
-    const handleDragStart = (id: string) => setDraggedId(id);
-
-    const handleDrop = (status: CandidateStatus) => {
-        if (!draggedId) return;
-        setCandidates((prev) => prev.map((c) => (c.id === draggedId ? { ...c, status } : c)));
-        setDraggedId(null);
+    const handleDragStart = (e: React.DragEvent, id: string) => {
+        e.dataTransfer.setData('text/plain', id);
+        setDraggedId(id);
     };
 
-    const handleDragOver = (e: React.DragEvent) => e.preventDefault();
+    const handleDragEnd = () => {
+        setDraggedId(null);
+        setOverStatus(null);
+    };
+
+    const handleDrop = (status: CandidateStatus) => {
+        const dragged = candidates.find((c) => c.id === draggedId);
+        handleDragEnd();
+        if (!dragged || dragged.status === status) return;
+        setMovedId(dragged.id);
+        // Moved to the end of the list, so it lands at the bottom of the new column.
+        setCandidates((prev) => [...prev.filter((c) => c.id !== dragged.id), { ...dragged, status }]);
+    };
+
+    const handleDragOver = (e: React.DragEvent, status: CandidateStatus) => {
+        if (!draggedId) return;
+        e.preventDefault();
+        setOverStatus(status);
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverStatus(null);
+    };
 
     return (
         <Box>
@@ -54,15 +76,22 @@ export function RecruitmentPipeline() {
                                 key={status}
                                 flex={1}
                                 minW="200px"
-                                bg="surface.secondary"
+                                bg={overStatus === status ? 'brand.50' : 'surface.secondary'}
                                 borderRadius="xl"
                                 border="1px solid"
-                                borderColor="border.default"
-                                overflow="hidden"
-                                onDragOver={handleDragOver}
+                                borderColor={overStatus === status ? 'brand.400' : 'border.default'}
+                                transition="background 0.2s, border-color 0.2s"
+                                onDragOver={(e: React.DragEvent) => handleDragOver(e, status)}
+                                onDragLeave={handleDragLeave}
                                 onDrop={() => handleDrop(status)}
                             >
-                                <Box p={3} borderBottom="1px solid" borderColor="border.default" bg="white">
+                                <Box
+                                    p={3}
+                                    borderBottom="1px solid"
+                                    borderColor="border.default"
+                                    bg="white"
+                                    borderTopRadius="xl"
+                                >
                                     <HStack justify="space-between">
                                         <Text fontSize="sm" fontWeight="700" color="text.primary">
                                             {CANDIDATE_STATUS_LABELS[status]}
@@ -74,58 +103,66 @@ export function RecruitmentPipeline() {
                                 </Box>
                                 <Box p={2} minH="400px">
                                     {columnCandidates.map((cand) => (
-                                        <Box
+                                        <motion.div
                                             key={cand.id}
-                                            bg="white"
-                                            p={3}
-                                            borderRadius="lg"
-                                            border="1px solid"
-                                            borderColor="border.default"
-                                            mb={2}
-                                            cursor="grab"
-                                            draggable
-                                            onDragStart={() => handleDragStart(cand.id)}
-                                            _hover={{ boxShadow: 'md', borderColor: 'brand.300' }}
-                                            transition="all 0.2s"
+                                            layoutId={cand.id}
+                                            transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                                            style={{ position: 'relative', zIndex: movedId === cand.id ? 1 : 0 }}
                                         >
-                                            <HStack gap={2} mb={2}>
-                                                <Box
-                                                    w="28px"
-                                                    h="28px"
-                                                    borderRadius="md"
-                                                    bg="purple.50"
-                                                    display="flex"
-                                                    alignItems="center"
-                                                    justifyContent="center"
-                                                >
-                                                    <Text fontSize="10px" fontWeight="700" color="purple.600">
-                                                        {getInitials(cand.firstName, cand.lastName)}
-                                                    </Text>
-                                                </Box>
-                                                <Box>
-                                                    <Text fontSize="sm" fontWeight="600" color="text.primary">
-                                                        {cand.firstName} {cand.lastName}
-                                                    </Text>
-                                                </Box>
-                                            </HStack>
-                                            <Text fontSize="xs" color="text.secondary" mb={2}>
-                                                {cand.desiredPosition}
-                                            </Text>
-                                            <HStack gap={1} flexWrap="wrap">
-                                                {cand.skills.slice(0, 2).map((s) => (
-                                                    <Badge
-                                                        key={s}
-                                                        bg="surface.tertiary"
-                                                        color="text.secondary"
+                                            <Box
+                                                bg="white"
+                                                p={3}
+                                                borderRadius="lg"
+                                                border="1px solid"
+                                                borderColor="border.default"
+                                                mb={2}
+                                                cursor="grab"
+                                                draggable
+                                                onDragStart={(e: React.DragEvent) => handleDragStart(e, cand.id)}
+                                                onDragEnd={handleDragEnd}
+                                                opacity={draggedId === cand.id ? 0.4 : 1}
+                                                _hover={{ boxShadow: 'md', borderColor: 'brand.300' }}
+                                                transition="all 0.2s"
+                                            >
+                                                <HStack gap={2} mb={2}>
+                                                    <Box
+                                                        w="28px"
+                                                        h="28px"
                                                         borderRadius="md"
-                                                        px={1.5}
-                                                        fontSize="9px"
+                                                        bg="purple.50"
+                                                        display="flex"
+                                                        alignItems="center"
+                                                        justifyContent="center"
                                                     >
-                                                        {s}
-                                                    </Badge>
-                                                ))}
-                                            </HStack>
-                                        </Box>
+                                                        <Text fontSize="10px" fontWeight="700" color="purple.600">
+                                                            {getInitials(cand.firstName, cand.lastName)}
+                                                        </Text>
+                                                    </Box>
+                                                    <Box>
+                                                        <Text fontSize="sm" fontWeight="600" color="text.primary">
+                                                            {cand.firstName} {cand.lastName}
+                                                        </Text>
+                                                    </Box>
+                                                </HStack>
+                                                <Text fontSize="xs" color="text.secondary" mb={2}>
+                                                    {cand.desiredPosition}
+                                                </Text>
+                                                <HStack gap={1} flexWrap="wrap">
+                                                    {cand.skills.slice(0, 2).map((s) => (
+                                                        <Badge
+                                                            key={s}
+                                                            bg="surface.tertiary"
+                                                            color="text.secondary"
+                                                            borderRadius="md"
+                                                            px={1.5}
+                                                            fontSize="9px"
+                                                        >
+                                                            {s}
+                                                        </Badge>
+                                                    ))}
+                                                </HStack>
+                                            </Box>
+                                        </motion.div>
                                     ))}
                                     {columnCandidates.length === 0 && (
                                         <Box textAlign="center" py={8}>
