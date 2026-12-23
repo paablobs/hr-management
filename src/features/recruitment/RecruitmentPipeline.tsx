@@ -6,7 +6,8 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { CANDIDATE_STATUS_LABELS, type CandidateStatus } from '../../types';
 import { getInitials } from '../../utils/format';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { useCandidates } from '../../hooks/useDemoData';
+import { useCandidates, candidateStore } from '../../hooks/useDemoData';
+import { changeWithUndo } from '../../utils/changeWithUndo';
 
 const PIPELINE_COLUMNS: CandidateStatus[] = [
     'new',
@@ -30,7 +31,7 @@ export function RecruitmentPipeline() {
         );
     }
 
-    const [candidates, setCandidates] = useCandidates();
+    const candidates = useCandidates();
     const [draggedId, setDraggedId] = useState<string | null>(null);
     const [overStatus, setOverStatus] = useState<CandidateStatus | null>(null);
     const [movedId, setMovedId] = useState<string | null>(null);
@@ -56,8 +57,12 @@ export function RecruitmentPipeline() {
         const moved = candidates.find((c) => c.id === id);
         if (!moved || moved.status === status) return;
         setMovedId(id);
-        // Moved to the end of the list, so it lands at the bottom of the new column.
-        setCandidates((prev) => [...prev.filter((c) => c.id !== id), { ...moved, status }]);
+        changeWithUndo(candidateStore, {
+            id,
+            update: (c) => ({ ...c, status }),
+            message: (c) => `${c.firstName} ${c.lastName} moved to ${CANDIDATE_STATUS_LABELS[c.status]}`,
+            moveToEnd: true,
+        });
     };
 
     const handleDragOver = (e: React.DragEvent, status: CandidateStatus) => {

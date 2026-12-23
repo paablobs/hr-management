@@ -8,9 +8,9 @@ import { useCandidates, usePayroll, useVacations } from '../../hooks/useDemoData
 
 export function Dashboard() {
     const { user, hasPermission } = useAuth();
-    const [vacationRequests] = useVacations();
-    const [payrollEntries] = usePayroll();
-    const [candidates] = useCandidates();
+    const vacationRequests = useVacations();
+    const payrollEntries = usePayroll();
+    const candidates = useCandidates();
     if (!user) return null;
 
     const activeEmployees = employees.filter((e) => e.employmentStatus === 'active').length;

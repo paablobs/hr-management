@@ -5,9 +5,9 @@ import { StatCard } from '../../components/ui/StatCard';
 import { useCandidates, usePayroll, useVacations } from '../../hooks/useDemoData';
 
 export function AnalyticsDashboard() {
-    const [vacationRequests] = useVacations();
-    const [payrollEntries] = usePayroll();
-    const [candidates] = useCandidates();
+    const vacationRequests = useVacations();
+    const payrollEntries = usePayroll();
+    const candidates = useCandidates();
     const activeEmployees = employees.filter((e) => e.employmentStatus === 'active');
     const avgAge = Math.round(activeEmployees.reduce((s, e) => s + e.age, 0) / activeEmployees.length);
     const avgTenure =

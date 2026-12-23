@@ -4,8 +4,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
 import { formatCurrency, formatDate, getStatusColor } from '../../utils/format';
-import type { PayrollEntry, PayrollStatus } from '../../types';
-import { usePayroll } from '../../hooks/useDemoData';
+import type { PayrollStatus } from '../../types';
+import { usePayroll, payrollStore } from '../../hooks/useDemoData';
+import { changeWithUndo } from '../../utils/changeWithUndo';
 
 export function AccountingModule() {
     const { hasPermission } = useAuth();
@@ -22,7 +23,7 @@ export function AccountingModule() {
         );
     }
 
-    const [payroll, setPayroll] = usePayroll();
+    const payroll = usePayroll();
     const [monthFilter, setMonthFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
 
@@ -40,19 +41,19 @@ export function AccountingModule() {
     const failedCount = payroll.filter((p) => p.paymentStatus === 'failed').length;
     const totalPaid = payroll.filter((p) => p.paymentStatus === 'paid').reduce((s, p) => s + p.salaryAmount, 0);
 
-    const handleToggleStatus = (id: string) => {
-        setPayroll((prev) =>
-            prev.map((p) => {
-                if (p.id !== id) return p;
+    const handleToggleStatus = (id: string) =>
+        changeWithUndo(payrollStore, {
+            id,
+            update: (p) => {
                 const newStatus: PayrollStatus = p.paymentStatus === 'paid' ? 'pending' : 'paid';
                 return {
                     ...p,
                     paymentStatus: newStatus,
                     paymentDate: newStatus === 'paid' ? new Date().toISOString().split('T')[0] : null,
                 };
-            }),
-        );
-    };
+            },
+            message: (p) => `${p.employeeName} (${p.month}) marked as ${p.paymentStatus}`,
+        });
 
     return (
         <Box>
