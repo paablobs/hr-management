@@ -35,6 +35,7 @@ The equivalent npm commands are `npm run astro -- dev stop`, `npm run astro -- d
 - `src/pages/[...path].astro` generates a static page per module and employee path and mounts `src/App.tsx` with `client:load`; Astro owns the document in `src/layouts/Layout.astro`.
 - `src/App.tsx` currently owns provider composition, the selected module path, and History API navigation. `src/utils/routes.ts` maps paths to base-prefixed URLs and checks role access against the sidebar items.
 - `src/components/ui/motion.tsx` holds the shared Framer Motion transitions.
+- Below 768px `AppShell` shows the sidebar in a drawer and the org chart renders as a list (`src/hooks/useMediaQuery.ts`).
 - `src/contexts/AuthContext.tsx` owns the demo session and permission map. The current `hr_auth_user` storage value is the selected user object.
 - `src/data/hr-users.ts` contains the fictional users; role types and other shared models live in `src/types/index.ts`.
 - `src/utils/navigation.ts` defines sidebar items by role. Keep it aligned with available modules and the permission map.

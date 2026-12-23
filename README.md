@@ -59,7 +59,7 @@ src/types/index.ts              shared domain types
 src/utils/navigation.ts         sidebar destinations by role
 ```
 
-The current app switches modules with React state and the browser History API. Astro also generates a static page for each module and employee path, so reloads and direct links work under `/hr-management/`. Framer Motion animates screen transitions, the sidebar highlight, and cards, and respects the reduced motion system setting.
+The current app switches modules with React state and the browser History API. Astro also generates a static page for each module and employee path, so reloads and direct links work under `/hr-management/`. Framer Motion animates screen transitions, the sidebar highlight, and cards, and respects the reduced motion system setting. On narrow screens the sidebar becomes a drawer and the org chart a list; touch devices move pipeline candidates with a stage selector.
 
 ## Scripts
 

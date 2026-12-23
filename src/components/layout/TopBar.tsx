@@ -7,11 +7,11 @@ import { getRelativeTime } from '../../utils/format';
 
 interface TopBarProps {
     title: string;
-    collapsed: boolean;
+    menuIcon: 'menu' | 'menu_open';
     onToggleSidebar: () => void;
 }
 
-export function TopBar({ title, collapsed, onToggleSidebar }: TopBarProps) {
+export function TopBar({ title, menuIcon, onToggleSidebar }: TopBarProps) {
     const { user } = useAuth();
     const [showNotifications, setShowNotifications] = useState(false);
 
@@ -30,27 +30,34 @@ export function TopBar({ title, collapsed, onToggleSidebar }: TopBarProps) {
             display="flex"
             alignItems="center"
             justifyContent="space-between"
-            px={6}
+            px={{ base: 2, md: 6 }}
             position="sticky"
             top={0}
             zIndex={15}
         >
-            <HStack gap={4}>
-                <Button variant="ghost" size="sm" onClick={onToggleSidebar} color="text.secondary">
-                    <span className="material-symbols-outlined">{collapsed ? 'menu' : 'menu_open'}</span>
+            <HStack gap={{ base: 2, md: 4 }} minW={0}>
+                <Button
+                    variant="ghost"
+                    size={{ base: 'lg', md: 'sm' }}
+                    onClick={onToggleSidebar}
+                    color="text.secondary"
+                    aria-label="Toggle menu"
+                >
+                    <span className="material-symbols-outlined">{menuIcon}</span>
                 </Button>
-                <Box>
-                    <Text fontSize="lg" fontWeight="700" color="text.primary">
+                <Box minW={0}>
+                    <Text fontSize="lg" fontWeight="700" color="text.primary" truncate>
                         {title}
                     </Text>
                 </Box>
             </HStack>
 
             <HStack gap={3}>
-                <Box position="relative">
+                <Box position={{ base: 'static', md: 'relative' }}>
                     <Button
                         variant="ghost"
-                        size="sm"
+                        size={{ base: 'lg', md: 'sm' }}
+                        aria-label="Notifications"
                         color="text.secondary"
                         onClick={() => setShowNotifications(!showNotifications)}
                         position="relative"
@@ -82,11 +89,12 @@ export function TopBar({ title, collapsed, onToggleSidebar }: TopBarProps) {
                         <>
                             <Box position="fixed" inset={0} onClick={() => setShowNotifications(false)} />
                             <Box
-                                position="absolute"
-                                top="100%"
-                                right={0}
+                                position={{ base: 'fixed', md: 'absolute' }}
+                                top={{ base: '64px', md: '100%' }}
+                                right={{ base: 2, md: 0 }}
+                                left={{ base: 2, md: 'auto' }}
                                 mt={2}
-                                w="380px"
+                                w={{ base: 'auto', md: '380px' }}
                                 maxH="480px"
                                 bg="white"
                                 borderRadius="xl"

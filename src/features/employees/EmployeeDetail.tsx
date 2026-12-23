@@ -45,7 +45,12 @@ export function EmployeeDetail({ employeeId, onBack }: EmployeeDetailProps) {
             <Box bg="white" borderRadius="xl" border="1px solid" borderColor="border.default" overflow="hidden" mb={6}>
                 <Box h="120px" bg="linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)" />
                 <Box p={6} mt="-48px">
-                    <HStack gap={5} align="end">
+                    <Box
+                        display="flex"
+                        flexDirection={{ base: 'column', md: 'row' }}
+                        alignItems={{ base: 'flex-start', md: 'flex-end' }}
+                        gap={{ base: 3, md: 5 }}
+                    >
                         <Box
                             w="96px"
                             h="96px"
@@ -80,7 +85,7 @@ export function EmployeeDetail({ employeeId, onBack }: EmployeeDetailProps) {
                         >
                             {employee.employmentStatus}
                         </Badge>
-                    </HStack>
+                    </Box>
                 </Box>
             </Box>
 
