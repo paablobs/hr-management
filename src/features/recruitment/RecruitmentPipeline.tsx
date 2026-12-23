@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { CANDIDATE_STATUS_LABELS, type CandidateStatus } from '../../types';
 import { getInitials } from '../../utils/format';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useCandidates } from '../../hooks/useDemoData';
 
 const PIPELINE_COLUMNS: CandidateStatus[] = [
@@ -33,6 +34,8 @@ export function RecruitmentPipeline() {
     const [draggedId, setDraggedId] = useState<string | null>(null);
     const [overStatus, setOverStatus] = useState<CandidateStatus | null>(null);
     const [movedId, setMovedId] = useState<string | null>(null);
+    // Native drag and drop does not work by touch, so those devices get a stage selector.
+    const isTouch = useMediaQuery('(pointer: coarse)');
 
     const handleDragStart = (e: React.DragEvent, id: string) => {
         e.dataTransfer.setData('text/plain', id);
@@ -45,12 +48,16 @@ export function RecruitmentPipeline() {
     };
 
     const handleDrop = (status: CandidateStatus) => {
-        const dragged = candidates.find((c) => c.id === draggedId);
+        if (draggedId) moveCandidate(draggedId, status);
         handleDragEnd();
-        if (!dragged || dragged.status === status) return;
-        setMovedId(dragged.id);
+    };
+
+    const moveCandidate = (id: string, status: CandidateStatus) => {
+        const moved = candidates.find((c) => c.id === id);
+        if (!moved || moved.status === status) return;
+        setMovedId(id);
         // Moved to the end of the list, so it lands at the bottom of the new column.
-        setCandidates((prev) => [...prev.filter((c) => c.id !== dragged.id), { ...dragged, status }]);
+        setCandidates((prev) => [...prev.filter((c) => c.id !== id), { ...moved, status }]);
     };
 
     const handleDragOver = (e: React.DragEvent, status: CandidateStatus) => {
@@ -65,7 +72,10 @@ export function RecruitmentPipeline() {
 
     return (
         <Box>
-            <PageHeader title="Recruitment Pipeline" subtitle="Drag candidates between stages" />
+            <PageHeader
+                title="Recruitment Pipeline"
+                subtitle={isTouch ? 'Pick a stage on each card' : 'Drag candidates between stages'}
+            />
 
             <Box overflowX="auto" pb={4}>
                 <HStack gap={4} align="start" minW="1400px">
@@ -117,7 +127,7 @@ export function RecruitmentPipeline() {
                                                 borderColor="border.default"
                                                 mb={2}
                                                 cursor="grab"
-                                                draggable
+                                                draggable={!isTouch}
                                                 onDragStart={(e: React.DragEvent) => handleDragStart(e, cand.id)}
                                                 onDragEnd={handleDragEnd}
                                                 opacity={draggedId === cand.id ? 0.4 : 1}
@@ -161,6 +171,30 @@ export function RecruitmentPipeline() {
                                                         </Badge>
                                                     ))}
                                                 </HStack>
+                                                {isTouch && (
+                                                    <select
+                                                        aria-label={`Stage for ${cand.firstName} ${cand.lastName}`}
+                                                        value={cand.status}
+                                                        onChange={(e) =>
+                                                            moveCandidate(cand.id, e.target.value as CandidateStatus)
+                                                        }
+                                                        style={{
+                                                            width: '100%',
+                                                            marginTop: '8px',
+                                                            padding: '8px',
+                                                            borderRadius: '8px',
+                                                            border: '1px solid #e2e8f0',
+                                                            background: 'white',
+                                                            fontSize: '14px',
+                                                        }}
+                                                    >
+                                                        {PIPELINE_COLUMNS.map((s) => (
+                                                            <option key={s} value={s}>
+                                                                {CANDIDATE_STATUS_LABELS[s]}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                )}
                                             </Box>
                                         </motion.div>
                                     ))}

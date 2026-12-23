@@ -2,6 +2,7 @@ import { Box, Text, HStack, Badge } from '@chakra-ui/react';
 import { orgChart } from '../../data/org-chart';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { getInitials } from '../../utils/format';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import type { OrgNode } from '../../types';
 
 function OrgNodeCard({ node, depth = 0 }: { node: OrgNode; depth?: number }) {
@@ -63,15 +64,53 @@ function OrgNodeCard({ node, depth = 0 }: { node: OrgNode; depth?: number }) {
     );
 }
 
+/** Indented list used on narrow screens, where the horizontal tree does not fit. */
+function OrgListItem({ node }: { node: OrgNode }) {
+    return (
+        <Box>
+            <Box border="1px solid" borderColor="border.default" borderRadius="lg" p={3} mb={2}>
+                <Text fontSize="sm" fontWeight="700" color="text.primary">
+                    {node.name}
+                </Text>
+                <Text fontSize="xs" color="text.secondary">
+                    {node.position} · {node.department}
+                </Text>
+            </Box>
+            {node.children.length > 0 && (
+                <Box pl={3} borderLeft="2px solid" borderColor="border.default">
+                    {node.children.map((child) => (
+                        <OrgListItem key={child.id} node={child} />
+                    ))}
+                </Box>
+            )}
+        </Box>
+    );
+}
+
 export function OrgChartView() {
+    const isMobile = useMediaQuery('(max-width: 767px)');
+
     return (
         <Box>
             <PageHeader title="Organization Chart" subtitle="Company hierarchy" />
-            <Box bg="white" borderRadius="xl" border="1px solid" borderColor="border.default" p={8} overflowX="auto">
-                <Box display="flex" justifyContent="center" minW="fit-content">
-                    <OrgNodeCard node={orgChart} />
+            {isMobile ? (
+                <Box bg="white" borderRadius="xl" border="1px solid" borderColor="border.default" p={3}>
+                    <OrgListItem node={orgChart} />
                 </Box>
-            </Box>
+            ) : (
+                <Box
+                    bg="white"
+                    borderRadius="xl"
+                    border="1px solid"
+                    borderColor="border.default"
+                    p={8}
+                    overflowX="auto"
+                >
+                    <Box display="flex" justifyContent="center" minW="fit-content">
+                        <OrgNodeCard node={orgChart} />
+                    </Box>
+                </Box>
+            )}
         </Box>
     );
 }

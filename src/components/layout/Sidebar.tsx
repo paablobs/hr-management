@@ -8,11 +8,11 @@ import { Box, VStack, Text, HStack, Avatar, Button } from '@chakra-ui/react';
 interface SidebarProps {
     currentPath: string;
     onNavigate: (path: string) => void;
-    collapsed: boolean;
-    onToggle: () => void;
+    collapsed?: boolean;
+    inDrawer?: boolean;
 }
 
-export function Sidebar({ currentPath, onNavigate, collapsed }: SidebarProps) {
+export function Sidebar({ currentPath, onNavigate, collapsed = false, inDrawer = false }: SidebarProps) {
     const { user, logout } = useAuth();
     if (!user) return null;
 
@@ -23,14 +23,14 @@ export function Sidebar({ currentPath, onNavigate, collapsed }: SidebarProps) {
         <Box
             as="nav"
             w={collapsed ? '72px' : '260px'}
-            minH="100vh"
+            h={inDrawer ? '100dvh' : '100vh'}
             bg="white"
             borderRight="1px solid"
             borderColor="border.default"
             display="flex"
             flexDirection="column"
             transition="width 0.2s ease"
-            position="fixed"
+            position={inDrawer ? 'static' : 'fixed'}
             left={0}
             top={0}
             zIndex={20}
@@ -65,7 +65,7 @@ export function Sidebar({ currentPath, onNavigate, collapsed }: SidebarProps) {
                 </HStack>
             </Box>
 
-            <VStack flex={1} p={collapsed ? 2 : 3} gap={1} align="stretch" overflowY="auto">
+            <VStack flex={1} minH={0} p={collapsed ? 2 : 3} gap={1} align="stretch" overflowY="auto">
                 {navItems.map((item) => {
                     const isActive = item.path === activePath;
                     return (
@@ -74,7 +74,7 @@ export function Sidebar({ currentPath, onNavigate, collapsed }: SidebarProps) {
                             variant="ghost"
                             justifyContent={collapsed ? 'center' : 'flex-start'}
                             px={collapsed ? 0 : 3}
-                            h="40px"
+                            h={inDrawer ? '44px' : '40px'}
                             borderRadius="lg"
                             bg="transparent"
                             position="relative"
