@@ -47,7 +47,7 @@ Settings use `hr_settings` in `localStorage`. Feature edits, such as vacation de
 
 ```text
 astro.config.mjs                 React integration and /hr-management/ base
-src/pages/index.astro            mounts the React app with client:load
+src/pages/[...path].astro        one static page per module and employee
 src/layouts/Layout.astro         HTML document and shared styles
 src/App.tsx                      providers and manual client-side navigation
 src/contexts/AuthContext.tsx     demo session and role permissions
@@ -59,7 +59,7 @@ src/types/index.ts              shared domain types
 src/utils/navigation.ts         sidebar destinations by role
 ```
 
-The current app switches modules with React state and the browser History API. These module paths are not separate Astro pages; do not assume every nested URL supports a direct load on static hosting.
+The current app switches modules with React state and the browser History API. Astro also generates a static page for each module and employee path, so reloads and direct links work under `/hr-management/`. Framer Motion animates screen transitions, the sidebar highlight, and cards, and respects the reduced motion system setting.
 
 ## Scripts
 

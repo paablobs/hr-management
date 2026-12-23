@@ -5,6 +5,7 @@ import { hrUsers } from '../data/hr-users';
 interface AuthContextType {
     user: User | null;
     isAuthenticated: boolean;
+    isReady: boolean;
     login: (userId: string) => void;
     logout: () => void;
     hasPermission: (permission: string) => boolean;
@@ -22,6 +23,7 @@ const PERMISSIONS: Record<string, string[]> = {
         'reject_vacations',
         'access_accounting',
         'access_recruiter',
+        'access_candidates',
         'view_dashboard',
         'view_analytics',
         'manage_org_chart',
@@ -48,15 +50,19 @@ const PERMISSIONS: Record<string, string[]> = {
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
 
+    const [isReady, setIsReady] = useState(false);
+
     useEffect(() => {
         const stored = localStorage.getItem('hr_auth_user');
         if (stored) {
             try {
-                setUser(JSON.parse(stored));
+                const { id } = JSON.parse(stored);
+                setUser(hrUsers.find((u) => u.id === id) ?? null);
             } catch {
                 localStorage.removeItem('hr_auth_user');
             }
         }
+        setIsReady(true);
     }, []);
 
     const login = (userId: string) => {
@@ -78,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout, hasPermission }}>
+        <AuthContext.Provider value={{ user, isAuthenticated: !!user, isReady, login, logout, hasPermission }}>
             {children}
         </AuthContext.Provider>
     );

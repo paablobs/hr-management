@@ -16,7 +16,13 @@ export function Dashboard() {
     const pendingVacations = vacationRequests.filter((v) => v.status === 'pending').length;
     const pendingPayroll = payrollEntries.filter((p) => p.paymentStatus === 'pending').length;
     const activeCandidates = candidates.filter((c) => !['hired', 'rejected'].includes(c.status)).length;
-    const recentActivities = activities.slice(0, 8);
+    const activityPermission: Record<string, string> = {
+        vacation: 'approve_vacations',
+        salary: 'view_salaries',
+        payroll: 'access_accounting',
+        candidate: 'access_candidates',
+    };
+    const recentActivities = activities.filter((a) => hasPermission(activityPermission[a.type])).slice(0, 8);
 
     const upcomingBirthdays = employees
         .filter((e) => {

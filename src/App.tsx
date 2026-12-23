@@ -14,7 +14,14 @@ import { RecruitmentPipeline } from './features/recruitment/RecruitmentPipeline'
 import { OrgChartView } from './features/org-chart/OrgChartView';
 import { AnalyticsDashboard } from './features/analytics/AnalyticsDashboard';
 import { SettingsModule } from './features/settings/SettingsModule';
-import { Box, Text } from '@chakra-ui/react';
+import { MotionConfig } from 'framer-motion';
+import { PageTransition } from './components/ui/motion';
+import { EmptyState } from './components/ui/EmptyState';
+import { findNavPath, fromUrl, toUrl } from './utils/routes';
+
+interface AppProps {
+    initialPath: string;
+}
 
 function getTitle(path: string): string {
     const titles: Record<string, string> = {
@@ -33,43 +40,46 @@ function getTitle(path: string): string {
     return titles[path] || 'Dashboard';
 }
 
-function AppContent() {
-    const { isAuthenticated, user } = useAuth();
-    const [currentPath, setCurrentPath] = useState('/dashboard');
+function AppContent({ initialPath }: AppProps) {
+    const { isReady, user } = useAuth();
+    const [currentPath, setCurrentPath] = useState(initialPath);
     const prevUserId = useRef<string | undefined>(undefined);
-    const isInitialMount = useRef(true);
 
     useEffect(() => {
-        const handlePopState = () => setCurrentPath(window.location.pathname);
+        const handlePopState = () => setCurrentPath(fromUrl(window.location.pathname));
         window.addEventListener('popstate', handlePopState);
-        setCurrentPath(window.location.pathname);
         return () => window.removeEventListener('popstate', handlePopState);
     }, []);
 
-    useEffect(() => {
-        if (isInitialMount.current) {
-            isInitialMount.current = false;
-            prevUserId.current = user?.id;
-            return;
-        }
-
-        if (isAuthenticated && user?.id && prevUserId.current !== user.id) {
-            setCurrentPath('/dashboard');
-            window.history.pushState(null, '', '/dashboard');
-        }
-        prevUserId.current = user?.id;
-    }, [user?.id, isAuthenticated]);
-
     const navigate = (path: string) => {
-        window.history.pushState(null, '', path);
+        window.history.pushState(null, '', toUrl(path));
         setCurrentPath(path);
+        window.scrollTo(0, 0);
     };
 
-    if (!isAuthenticated) {
+    // After logout, the next account starts on the dashboard.
+    useEffect(() => {
+        if (prevUserId.current && !user) navigate('/dashboard');
+        prevUserId.current = user?.id;
+    }, [user]);
+
+    if (!isReady) return null;
+
+    if (!user) {
         return <LoginPage />;
     }
 
     const renderContent = () => {
+        if (!findNavPath(user.role, currentPath)) {
+            return (
+                <EmptyState
+                    icon="lock"
+                    title="Access denied"
+                    description="Your role does not have access to this section"
+                    action={{ label: 'Go to dashboard', onClick: () => navigate('/dashboard') }}
+                />
+            );
+        }
         if (currentPath === '/dashboard') return <Dashboard />;
         if (currentPath === '/employees') return <EmployeeList onNavigate={navigate} />;
         if (currentPath.startsWith('/employees/')) {
@@ -89,17 +99,19 @@ function AppContent() {
 
     return (
         <AppShell title={getTitle(currentPath)} currentPath={currentPath} onNavigate={navigate}>
-            {renderContent()}
+            <PageTransition key={currentPath}>{renderContent()}</PageTransition>
         </AppShell>
     );
 }
 
-export default function App() {
+export default function App({ initialPath }: AppProps) {
     return (
         <ChakraProvider>
-            <AuthProvider>
-                <AppContent />
-            </AuthProvider>
+            <MotionConfig reducedMotion="user">
+                <AuthProvider>
+                    <AppContent initialPath={initialPath} />
+                </AuthProvider>
+            </MotionConfig>
         </ChakraProvider>
     );
 }

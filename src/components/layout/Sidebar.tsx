@@ -1,5 +1,7 @@
 import { useAuth } from '../../contexts/AuthContext';
 import { NAV_ITEMS } from '../../utils/navigation';
+import { findNavPath } from '../../utils/routes';
+import { motion } from 'framer-motion';
 import { getInitials } from '../../utils/format';
 import { Box, VStack, Text, HStack, Avatar, Button } from '@chakra-ui/react';
 
@@ -15,6 +17,7 @@ export function Sidebar({ currentPath, onNavigate, collapsed }: SidebarProps) {
     if (!user) return null;
 
     const navItems = NAV_ITEMS[user.role] || [];
+    const activePath = findNavPath(user.role, currentPath);
 
     return (
         <Box
@@ -64,8 +67,7 @@ export function Sidebar({ currentPath, onNavigate, collapsed }: SidebarProps) {
 
             <VStack flex={1} p={collapsed ? 2 : 3} gap={1} align="stretch" overflowY="auto">
                 {navItems.map((item) => {
-                    const isActive =
-                        currentPath === item.path || (item.path !== '/dashboard' && currentPath.startsWith(item.path));
+                    const isActive = item.path === activePath;
                     return (
                         <Button
                             key={item.path}
@@ -74,20 +76,41 @@ export function Sidebar({ currentPath, onNavigate, collapsed }: SidebarProps) {
                             px={collapsed ? 0 : 3}
                             h="40px"
                             borderRadius="lg"
-                            bg={isActive ? 'brand.50' : 'transparent'}
+                            bg="transparent"
+                            position="relative"
+                            flexShrink={0}
                             color={isActive ? 'brand.600' : 'text.secondary'}
                             fontWeight={isActive ? '600' : '500'}
                             fontSize="sm"
-                            _hover={{ bg: isActive ? 'brand.50' : 'surface.tertiary' }}
+                            _hover={{ bg: isActive ? 'transparent' : 'surface.tertiary' }}
                             onClick={() => onNavigate(item.path)}
                             title={collapsed ? item.label : undefined}
                             overflow="hidden"
                             whiteSpace="nowrap"
                         >
-                            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
+                            {isActive && (
+                                <motion.span
+                                    layoutId="nav-highlight"
+                                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                                    style={{
+                                        position: 'absolute',
+                                        inset: 0,
+                                        borderRadius: 'inherit',
+                                        background: 'var(--chakra-colors-brand-50)',
+                                    }}
+                                />
+                            )}
+                            <span
+                                className="material-symbols-outlined"
+                                style={{ fontSize: '20px', position: 'relative' }}
+                            >
                                 {item.icon}
                             </span>
-                            {!collapsed && <Text ml={2}>{item.label}</Text>}
+                            {!collapsed && (
+                                <Text ml={2} position="relative">
+                                    {item.label}
+                                </Text>
+                            )}
                         </Button>
                     );
                 })}
