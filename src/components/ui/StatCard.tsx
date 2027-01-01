@@ -1,16 +1,29 @@
 import { Box, Text, HStack } from '@chakra-ui/react';
+import NumberFlow, { type Format } from '@number-flow/react';
 import { StaggerItem } from './motion';
 
 interface StatCardProps {
     label: string;
-    value: string | number;
+    /** Numbers animate when they change. */
+    value: number;
+    format?: Format;
+    suffix?: string;
     icon: string;
     color?: string;
     change?: string;
     changeType?: 'positive' | 'negative' | 'neutral';
 }
 
-export function StatCard({ label, value, icon, color = 'brand.500', change, changeType = 'neutral' }: StatCardProps) {
+export function StatCard({
+    label,
+    value,
+    format,
+    suffix,
+    icon,
+    color = 'brand.500',
+    change,
+    changeType = 'neutral',
+}: StatCardProps) {
     return (
         <StaggerItem lift>
             <Box
@@ -34,7 +47,7 @@ export function StatCard({ label, value, icon, color = 'brand.500', change, chan
                             {label}
                         </Text>
                         <Text fontSize="2xl" fontWeight="800" color="text.primary" mt={1}>
-                            {value}
+                            <NumberFlow value={value} format={format} suffix={suffix} locales="en-US" />
                         </Text>
                         {change && (
                             <Text

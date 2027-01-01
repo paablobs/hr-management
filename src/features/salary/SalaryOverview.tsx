@@ -4,7 +4,7 @@ import { salaryHistory } from '../../data/salaries';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
-import { formatCurrency, formatDate, getInitials } from '../../utils/format';
+import { CURRENCY_FORMAT, formatCurrency, formatDate, getInitials } from '../../utils/format';
 
 export function SalaryOverview() {
     const { hasPermission } = useAuth();
@@ -46,25 +46,29 @@ export function SalaryOverview() {
             <SimpleGrid columns={{ base: 1, md: 4 }} gap={4} mb={8}>
                 <StatCard
                     label="Total Payroll"
-                    value={formatCurrency(totalPayroll)}
+                    value={totalPayroll}
+                    format={CURRENCY_FORMAT}
                     icon="payments"
                     color="brand.500"
                 />
                 <StatCard
                     label="Average Salary"
-                    value={formatCurrency(avgSalary)}
+                    value={avgSalary}
+                    format={CURRENCY_FORMAT}
                     icon="trending_up"
                     color="green.500"
                 />
                 <StatCard
                     label="Highest Salary"
-                    value={formatCurrency(maxSalary)}
+                    value={maxSalary}
+                    format={CURRENCY_FORMAT}
                     icon="arrow_upward"
                     color="blue.500"
                 />
                 <StatCard
                     label="Lowest Salary"
-                    value={formatCurrency(minSalary)}
+                    value={minSalary}
+                    format={CURRENCY_FORMAT}
                     icon="arrow_downward"
                     color="orange.500"
                 />

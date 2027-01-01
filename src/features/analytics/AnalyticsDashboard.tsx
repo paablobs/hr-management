@@ -3,6 +3,7 @@ import { employees } from '../../data/employees';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
 import { useCandidates, usePayroll, useVacations } from '../../hooks/useDemoData';
+import { MeterBar } from '../../components/ui/MeterBar';
 
 export function AnalyticsDashboard() {
     const vacationRequests = useVacations();
@@ -63,9 +64,15 @@ export function AnalyticsDashboard() {
 
             <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} gap={4} mb={8}>
                 <StatCard label="Total Employees" value={activeEmployees.length} icon="people" color="brand.500" />
-                <StatCard label="Average Age" value={`${avgAge} years`} icon="person" color="blue.500" />
-                <StatCard label="Avg Tenure" value={`${avgTenure} years`} icon="schedule" color="green.500" />
-                <StatCard label="Approval Rate" value={`${approvalRate}%`} icon="check_circle" color="purple.500" />
+                <StatCard label="Average Age" value={avgAge} suffix=" years" icon="person" color="blue.500" />
+                <StatCard label="Avg Tenure" value={avgTenure} suffix=" years" icon="schedule" color="green.500" />
+                <StatCard
+                    label="Approval Rate"
+                    value={approvalRate}
+                    suffix="%"
+                    icon="check_circle"
+                    color="purple.500"
+                />
             </SimpleGrid>
 
             <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>
@@ -79,14 +86,7 @@ export function AnalyticsDashboard() {
                                 {dept}
                             </Text>
                             <HStack gap={2}>
-                                <Box w="120px" h="16px" bg="surface.tertiary" borderRadius="md" overflow="hidden">
-                                    <Box
-                                        h="100%"
-                                        bg="brand.500"
-                                        borderRadius="md"
-                                        w={`${(count / activeEmployees.length) * 100}%`}
-                                    />
-                                </Box>
+                                <MeterBar label={dept} value={count} max={activeEmployees.length} color="brand.500" />
                                 <Text fontSize="sm" fontWeight="600" color="text.primary" minW="30px" textAlign="right">
                                     {count}
                                 </Text>
@@ -105,14 +105,12 @@ export function AnalyticsDashboard() {
                                 {d.range}
                             </Text>
                             <HStack gap={2}>
-                                <Box w="120px" h="16px" bg="surface.tertiary" borderRadius="md" overflow="hidden">
-                                    <Box
-                                        h="100%"
-                                        bg="blue.500"
-                                        borderRadius="md"
-                                        w={`${(d.count / activeEmployees.length) * 100}%`}
-                                    />
-                                </Box>
+                                <MeterBar
+                                    label={d.range}
+                                    value={d.count}
+                                    max={activeEmployees.length}
+                                    color="blue.500"
+                                />
                                 <Text fontSize="sm" fontWeight="600" color="text.primary" minW="30px" textAlign="right">
                                     {d.count}
                                 </Text>
@@ -131,14 +129,12 @@ export function AnalyticsDashboard() {
                                 {f.stage}
                             </Text>
                             <HStack gap={2}>
-                                <Box w="120px" h="16px" bg="surface.tertiary" borderRadius="md" overflow="hidden">
-                                    <Box
-                                        h="100%"
-                                        bg={`hsl(${260 - idx * 30}, 70%, 60%)`}
-                                        borderRadius="md"
-                                        w={candidates.length > 0 ? `${(f.count / candidates.length) * 100}%` : '0%'}
-                                    />
-                                </Box>
+                                <MeterBar
+                                    label={f.stage}
+                                    value={f.count}
+                                    max={candidates.length}
+                                    color={`hsl(${260 - idx * 30}, 70%, 60%)`}
+                                />
                                 <Text fontSize="sm" fontWeight="600" color="text.primary" minW="30px" textAlign="right">
                                     {f.count}
                                 </Text>

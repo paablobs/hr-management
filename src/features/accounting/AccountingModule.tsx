@@ -3,10 +3,12 @@ import { Box, Text, HStack, Badge, Button, SimpleGrid } from '@chakra-ui/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
-import { formatCurrency, formatDate, getStatusColor } from '../../utils/format';
+import { CURRENCY_FORMAT, formatCurrency, formatDate, getStatusColor } from '../../utils/format';
 import type { PayrollStatus } from '../../types';
 import { usePayroll, payrollStore } from '../../hooks/useDemoData';
 import { changeWithUndo } from '../../utils/changeWithUndo';
+import { FilterControl } from '../../components/ui/FilterControl';
+import { AnimatedBody, AnimatedRow } from '../../components/ui/AnimatedRows';
 
 export function AccountingModule() {
     const { hasPermission } = useAuth();
@@ -60,7 +62,13 @@ export function AccountingModule() {
             <PageHeader title="Accounting" subtitle="Payroll management and tracking" />
 
             <SimpleGrid columns={{ base: 1, md: 4 }} gap={4} mb={8}>
-                <StatCard label="Total Paid" value={formatCurrency(totalPaid)} icon="check_circle" color="green.500" />
+                <StatCard
+                    label="Total Paid"
+                    value={totalPaid}
+                    format={CURRENCY_FORMAT}
+                    icon="check_circle"
+                    color="green.500"
+                />
                 <StatCard label="Paid Entries" value={paidCount} icon="receipt_long" color="blue.500" />
                 <StatCard label="Pending" value={pendingCount} icon="schedule" color="orange.500" />
                 <StatCard label="Failed" value={failedCount} icon="error" color="red.500" />
@@ -86,19 +94,12 @@ export function AccountingModule() {
                         </option>
                     ))}
                 </select>
-                {['', 'paid', 'pending', 'failed'].map((s) => (
-                    <Button
-                        key={s}
-                        size="sm"
-                        variant={statusFilter === s ? 'solid' : 'outline'}
-                        bg={statusFilter === s ? 'brand.500' : 'white'}
-                        color={statusFilter === s ? 'white' : 'text.secondary'}
-                        borderRadius="lg"
-                        onClick={() => setStatusFilter(s)}
-                    >
-                        {s || 'All'}
-                    </Button>
-                ))}
+                <FilterControl
+                    label="Filter by payment status"
+                    value={statusFilter}
+                    options={['paid', 'pending', 'failed']}
+                    onChange={setStatusFilter}
+                />
             </HStack>
 
             <Box bg="white" borderRadius="xl" border="1px solid" borderColor="border.default" overflow="hidden">
@@ -126,9 +127,9 @@ export function AccountingModule() {
                                 )}
                             </tr>
                         </thead>
-                        <tbody>
+                        <AnimatedBody filterKey={`${monthFilter}-${statusFilter}`}>
                             {filtered.slice(0, 50).map((entry) => (
-                                <tr key={entry.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                <AnimatedRow key={entry.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                                     <td style={{ padding: '12px 16px' }}>
                                         <Text fontSize="sm" fontWeight="600">
                                             {entry.employeeName}
@@ -179,9 +180,9 @@ export function AccountingModule() {
                                             Mark {entry.paymentStatus === 'paid' ? 'Pending' : 'Paid'}
                                         </Button>
                                     </td>
-                                </tr>
+                                </AnimatedRow>
                             ))}
-                        </tbody>
+                        </AnimatedBody>
                     </table>
                 </Box>
             </Box>

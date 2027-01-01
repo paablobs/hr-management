@@ -5,6 +5,7 @@ import { employeeTimelines } from '../../data/timelines';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatDate, formatCurrency, getInitials, getStatusColor } from '../../utils/format';
 import { useVacations } from '../../hooks/useDemoData';
+import { CopyButton } from '../../components/ui/CopyButton';
 
 interface EmployeeDetailProps {
     employeeId: string;
@@ -107,9 +108,14 @@ export function EmployeeDetail({ employeeId, onBack }: EmployeeDetailProps) {
                                 <Text fontSize="sm" color="text.secondary">
                                     {label}
                                 </Text>
-                                <Text fontSize="sm" fontWeight="500" color="text.primary">
-                                    {value}
-                                </Text>
+                                <HStack gap={1}>
+                                    <Text fontSize="sm" fontWeight="500" color="text.primary">
+                                        {value}
+                                    </Text>
+                                    {(label === 'Email' || label === 'Phone') && (
+                                        <CopyButton value={value} label={label.toLowerCase()} />
+                                    )}
+                                </HStack>
                             </HStack>
                         ))}
                     </VStack>
