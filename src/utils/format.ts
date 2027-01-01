@@ -18,13 +18,15 @@ export function formatDateTime(dateStr: string): string {
     });
 }
 
+export const CURRENCY_FORMAT = {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+} as const;
+
 export function formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-    }).format(amount);
+    return new Intl.NumberFormat('en-US', CURRENCY_FORMAT).format(amount);
 }
 
 export function getInitials(firstName: string, lastName: string): string {

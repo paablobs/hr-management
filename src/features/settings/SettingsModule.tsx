@@ -3,6 +3,7 @@ import { Box, Text, HStack, VStack, Button, SimpleGrid, Input, Badge } from '@ch
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader } from '../../components/ui/PageHeader';
 import type { AppSettings } from '../../types';
+import { Toggle } from '../../components/ui/Toggle';
 
 const defaultSettings: AppSettings = {
     profile: { firstName: '', lastName: '', email: '', phone: '' },
@@ -85,39 +86,17 @@ export function SettingsModule() {
                                 ['recruitmentAlerts', 'Recruitment Alerts'],
                             ] as const
                         ).map(([key, label]) => (
-                            <HStack key={key} justify="space-between">
-                                <Text fontSize="sm" color="text.primary">
-                                    {label}
-                                </Text>
-                                <Box
-                                    as="button"
-                                    w="44px"
-                                    h="24px"
-                                    borderRadius="full"
-                                    bg={settings.notifications[key] ? 'brand.500' : 'gray.200'}
-                                    position="relative"
-                                    cursor="pointer"
-                                    onClick={() =>
-                                        setSettings((s) => ({
-                                            ...s,
-                                            notifications: { ...s.notifications, [key]: !s.notifications[key] },
-                                        }))
-                                    }
-                                    transition="background 0.2s"
-                                >
-                                    <Box
-                                        w="18px"
-                                        h="18px"
-                                        borderRadius="full"
-                                        bg="white"
-                                        position="absolute"
-                                        top="3px"
-                                        left={settings.notifications[key] ? '23px' : '3px'}
-                                        transition="left 0.2s"
-                                        boxShadow="sm"
-                                    />
-                                </Box>
-                            </HStack>
+                            <Toggle
+                                key={key}
+                                label={label}
+                                checked={settings.notifications[key]}
+                                onChange={(checked) =>
+                                    setSettings((s) => ({
+                                        ...s,
+                                        notifications: { ...s.notifications, [key]: checked },
+                                    }))
+                                }
+                            />
                         ))}
                     </VStack>
                 </Box>
@@ -133,39 +112,14 @@ export function SettingsModule() {
                                 ['showAvatars', 'Show Avatars'],
                             ] as const
                         ).map(([key, label]) => (
-                            <HStack key={key} justify="space-between">
-                                <Text fontSize="sm" color="text.primary">
-                                    {label}
-                                </Text>
-                                <Box
-                                    as="button"
-                                    w="44px"
-                                    h="24px"
-                                    borderRadius="full"
-                                    bg={settings.appearance[key] ? 'brand.500' : 'gray.200'}
-                                    position="relative"
-                                    cursor="pointer"
-                                    onClick={() =>
-                                        setSettings((s) => ({
-                                            ...s,
-                                            appearance: { ...s.appearance, [key]: !s.appearance[key] },
-                                        }))
-                                    }
-                                    transition="background 0.2s"
-                                >
-                                    <Box
-                                        w="18px"
-                                        h="18px"
-                                        borderRadius="full"
-                                        bg="white"
-                                        position="absolute"
-                                        top="3px"
-                                        left={settings.appearance[key] ? '23px' : '3px'}
-                                        transition="left 0.2s"
-                                        boxShadow="sm"
-                                    />
-                                </Box>
-                            </HStack>
+                            <Toggle
+                                key={key}
+                                label={label}
+                                checked={settings.appearance[key]}
+                                onChange={(checked) =>
+                                    setSettings((s) => ({ ...s, appearance: { ...s.appearance, [key]: checked } }))
+                                }
+                            />
                         ))}
                     </VStack>
                 </Box>

@@ -8,6 +8,7 @@ import { formatDate, getStatusColor, getInitials } from '../../utils/format';
 import { CANDIDATE_STATUS_LABELS, type CandidateStatus } from '../../types';
 import { useCandidates, candidateStore } from '../../hooks/useDemoData';
 import { changeWithUndo } from '../../utils/changeWithUndo';
+import { AnimatedBody, AnimatedRow } from '../../components/ui/AnimatedRows';
 
 interface RecruitmentModuleProps {
     onNavigate: (path: string) => void;
@@ -155,9 +156,9 @@ export function RecruitmentModule({ onNavigate }: RecruitmentModuleProps) {
                                     ))}
                                 </tr>
                             </thead>
-                            <tbody>
+                            <AnimatedBody filterKey={statusFilter}>
                                 {filtered.map((cand) => (
-                                    <tr key={cand.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                    <AnimatedRow key={cand.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                                         <td style={{ padding: '12px 16px' }}>
                                             <HStack gap={3}>
                                                 <Box
@@ -252,9 +253,9 @@ export function RecruitmentModule({ onNavigate }: RecruitmentModuleProps) {
                                                 </span>
                                             </Button>
                                         </td>
-                                    </tr>
+                                    </AnimatedRow>
                                 ))}
-                            </tbody>
+                            </AnimatedBody>
                         </table>
                     </Box>
                 </Box>

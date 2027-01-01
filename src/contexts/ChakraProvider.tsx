@@ -54,6 +54,13 @@ const config = defineConfig({
         '*': {
             boxSizing: 'border-box',
         },
+        'button:not(:disabled)': {
+            '@media (prefers-reduced-motion: no-preference)': {
+                transitionProperty: 'background-color, border-color, color, box-shadow, scale',
+                transitionDuration: '150ms',
+                '&:active': { scale: '0.97' },
+            },
+        },
     },
 });
 

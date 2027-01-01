@@ -7,6 +7,8 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { formatDate, getStatusColor } from '../../utils/format';
 import { useVacations, vacationStore } from '../../hooks/useDemoData';
 import { changeWithUndo } from '../../utils/changeWithUndo';
+import { FilterControl } from '../../components/ui/FilterControl';
+import { AnimatedBody, AnimatedRow } from '../../components/ui/AnimatedRows';
 
 export function VacationManagement() {
     const { user, hasPermission } = useAuth();
@@ -46,19 +48,12 @@ export function VacationManagement() {
             </SimpleGrid>
 
             <HStack gap={3} mb={4}>
-                {['', 'pending', 'approved', 'rejected'].map((s) => (
-                    <Button
-                        key={s}
-                        size="sm"
-                        variant={statusFilter === s ? 'solid' : 'outline'}
-                        bg={statusFilter === s ? 'brand.500' : 'white'}
-                        color={statusFilter === s ? 'white' : 'text.secondary'}
-                        borderRadius="lg"
-                        onClick={() => setStatusFilter(s)}
-                    >
-                        {s || 'All'}
-                    </Button>
-                ))}
+                <FilterControl
+                    label="Filter by status"
+                    value={statusFilter}
+                    options={['pending', 'approved', 'rejected']}
+                    onChange={setStatusFilter}
+                />
             </HStack>
 
             {filtered.length === 0 ? (
@@ -93,9 +88,9 @@ export function VacationManagement() {
                                     )}
                                 </tr>
                             </thead>
-                            <tbody>
+                            <AnimatedBody filterKey={statusFilter}>
                                 {filtered.map((vac) => (
-                                    <tr key={vac.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                    <AnimatedRow key={vac.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                                         <td style={{ padding: '12px 16px' }}>
                                             <Text fontSize="sm" fontWeight="600" color="text.primary">
                                                 {vac.employeeName}
@@ -157,9 +152,9 @@ export function VacationManagement() {
                                                 </HStack>
                                             )}
                                         </td>
-                                    </tr>
+                                    </AnimatedRow>
                                 ))}
-                            </tbody>
+                            </AnimatedBody>
                         </table>
                     </Box>
                 </Box>
